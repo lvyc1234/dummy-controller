@@ -28,7 +28,7 @@ static void inactive(){
     CHECK(frames.empty());
 }
 static void checkSession(){
-    ticks=1000;bootInfo={0,1000038,1000037,0,false};
+    ticks=1000;bootInfo={0,TEST_REF_CODE,TEST_REF_CODE-1,0,false};
     boot();
     CHECK(dummy.RefSelfTest());
     CHECK(send("?GEAR",uart)=="GEAR1 0 UNSET 50,-50,-50,-50,-50,-30 E119\r\n");

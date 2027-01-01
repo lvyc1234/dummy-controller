@@ -31,7 +31,7 @@ extern char serialNumberStr[13];
 #include "communication.hpp"
 #include "eeprom_interface.h"
 #include "U8g2lib.hpp"
-#include "MPU6050.hpp"
+#include "mpu6050.hpp"
 #include "encoder.hpp"
 #include "analog.hpp"
 #include "pwm.hpp"

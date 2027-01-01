@@ -12,7 +12,7 @@ int main(int argc, char** argv) {
   const Six initial=measured;
   Six target=initial,rate{},peak{};
   const Six goal={0,0,90,0,0,57.61f};
-  ticks=1000; bootInfo={0,1000038,1000037,0,false};
+  ticks=1000; bootInfo={0,TEST_REF_CODE,TEST_REF_CODE-1,0,false};
   dummy.Init();dummy.RefReady=true;feedback(measured);
   int batches=0;
   unsigned finish=0;

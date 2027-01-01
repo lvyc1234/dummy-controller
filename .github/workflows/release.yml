@@ -1,0 +1,76 @@
+name: Verify upgrades and publish
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v1.0.*']
+
+permissions: {}
+concurrency:
+  group: signed-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'lvyc1234/dummy-controller' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v1.0.'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    permissions:
+      actions: read
+      contents: write # Draft releases require push access even to download.
+    outputs:
+      seal: ${{ steps.draft.outputs.seal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check draft, source commit and previous release
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release/gate.py collect
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.draft.outputs.build }}
+          pattern: unsigned-*
+          merge-multiple: true
+          path: inputs
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify original signing identities and exact build payloads
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/checks"
+          source "$RUNNER_TEMP/checks/bin/activate"
+          pip install --only-binary=:all: cryptography==46.0.5
+          python tools/release/verify.py signed dist
+          ref="dist/REF-Dual-$(jq -er .stm32 release.json).bin"
+          python stm/boot/replay.py "$ref" --boot inputs/boot.bin
+          DUMMY_REF_PACKAGE="$PWD/$ref" node --test esp/tests/*.test.cjs
+      - name: Install previous release and upgrade in place on Android 9
+        run: bash .github/smoke.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: android9-upgrade
+          path: smoke/
+          if-no-files-found: ignore
+          retention-days: 14
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Recheck the draft and publish the tag and assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED_SEAL: ${{ needs.verify.outputs.seal }}
+        run: python3 tools/release/gate.py publish

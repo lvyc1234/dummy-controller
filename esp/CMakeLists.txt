@@ -1,5 +1,8 @@
-cmake_minimum_required(VERSION 3.16)
-set(PROJECT_VER "4.2.24")
+cmake_minimum_required(VERSION 3.19)
+set(versions_file "${CMAKE_CURRENT_SOURCE_DIR}/../release.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${versions_file}")
+file(READ "${versions_file}" versions_json)
+string(JSON PROJECT_VER GET "${versions_json}" esp32)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(dummy_secure)
 

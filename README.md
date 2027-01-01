@@ -2,6 +2,8 @@
 
 通过 Android App 控制 Dummy V2 六轴机械臂，并通过 Wi-Fi 升级 STM32 主控和 ESP32 无线桥的固件。
 
+[下载最新 APK 和两种固件](https://github.com/lvyc1234/dummy-controller/releases/latest) · [查看全部版本](https://github.com/lvyc1234/dummy-controller/releases) · [构建与签名](docs/release.md)
+
 - **App 控制**　连接机械臂后，在「控制」页调整关节角度和末端位姿，或在「示教」页记录和回放动作。
 - **无线升级**　在 App 的「设备」页选择「ESP32 固件管理」或「STM32 主控固件」，使用对应的签名升级包。
 
@@ -9,9 +11,9 @@
 
 | 目录 | 配套版本 | 说明 |
 | --- | --- | --- |
-| [app/](app/) | Dummy Control 1.0.10039 | [Android 9 及以上的安装与控制指南](app/README.md) |
-| [esp/](esp/) | 4.2.24 | [ESP32 无线桥配置与升级](esp/README.md) |
-| [stm/](stm/) | REF1 1.0.38 | [STM32 主控构建与验证](stm/README.md) · [升级包与首次安装](stm/PACKAGE.md) · [维护协议](stm/PROTOCOL.md) |
+| [app/](app/) | Dummy Control 1.0.10040 | [Android 9 及以上的安装与控制指南](app/README.md) |
+| [esp/](esp/) | 4.2.25 | [ESP32 无线桥配置与升级](esp/README.md) |
+| [stm/](stm/) | REF1 1.0.39 | [STM32 主控构建与验证](stm/README.md) · [升级包与首次安装](stm/PACKAGE.md) · [维护协议](stm/PROTOCOL.md) |
 
 覆盖安装 App 需使用相同的应用签名。无线升级前需完成两块板的首次安装。升级时，主控和无线桥分别写入各自的备用槽，重启后独立自检，支持回退。升级包不含关节板固件和校准数据。
 
@@ -28,7 +30,7 @@
 ~~~sh
 python -B stm/check.py
 python -B esp/tests/profile/run.py
-./app/gradlew -p app testReleaseUnitTest assembleRelease -PbuildNumber=10039
+./app/gradlew -p app testReleaseUnitTest assembleRelease
 ~~~
 
 测试覆盖关节映射、目标和速度、串口协议、USB 维护、网页命令过滤、回滚以及 Android 控制逻辑。离线测试不会连接电机。含签名包的集成测试需另备匹配的发布文件。

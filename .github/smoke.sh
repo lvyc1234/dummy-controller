@@ -44,13 +44,14 @@ done
 test "$booted" = 1
 sleep 4
 adb shell input keyevent 82
-if test -s previous.apk; then
-  adb install previous.apk
-else
-  adb install dist/DummyControl.apk
-fi
+test -s previous.apk
+before=$(jq -er '.android' baseline.json)
+after=$(jq -er '.android' release.json)
+test "$after" -gt "$before"
+adb install previous.apk
 app=io.github.lvyc1234.dummy
 adb shell dumpsys package "$app" | grep versionCode > smoke/version-before.txt
+grep -F "versionCode=$before " smoke/version-before.txt
 adb shell am start -W -n "$app/.MainActivity"
 sleep 6
 shot(){
@@ -88,9 +89,9 @@ tap before 示教
 shot oldteach "记点"
 tap oldteach 记点
 shot point "1 个点位"
-adb install -r dist/DummyControl.apk
+adb install -r "dist/DummyControl-$after.apk"
 adb shell dumpsys package "$app" | grep versionCode > smoke/version-after.txt
-grep "versionCode=$(cat dist/version-code.txt) " smoke/version-after.txt
+grep -F "versionCode=$after " smoke/version-after.txt
 adb shell am start -W -n "$app/.MainActivity"
 sleep 4
 shot upgraded "连接机械臂"

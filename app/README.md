@@ -111,10 +111,8 @@ Wi-Fi 使用 HTTPS 登录和 `/ws` 上的 WSS 长连接。无线桥经串口转�
 ## 构建与覆盖安装
 
 - JDK 17、Gradle Wrapper 8.9、Android SDK 35、Build Tools 35.0.0。执行 `./gradlew testReleaseUnitTest assembleRelease` 可本地测试并生成未签名包。
-- 推送应用、Gradle 配置或工作流到 main，或在 Actions 中手动运行 Android。下载对应的 DummyControl 构建产物，核对提交号、版本号和 SHA256SUMS。Android9 作业在模拟器中安装云端签名包，保留界面检查截图。
-- 安装包名固定为 `io.github.lvyc1234.dummy`。工作流使用仓库 Secrets 中的 `DUMMY_KEYSTORE_BASE64` 和 `DUMMY_STORE_PASSWORD`，PKCS12 别名为 `dummy`。签名指纹记录在 `signing.sha256`，不匹配时禁止交付。
-- 第 23 次 Android 工作流构建对应 10039。后续构建保持包名、签名和递增的 versionCode。重跑同一任务不增加序号。
-- 不要提交证书私钥、密码、登录令牌或设备配置。签名仅在受信任的分支执行，限制仓库写权限并审查工作流变更。
+- 从 [Releases](https://github.com/lvyc1234/dummy-controller/releases/latest) 获取签名 APK。安装包名为 `io.github.lvyc1234.dummy`，签名指纹见 [signing.sha256](signing.sha256)，版本号取自 [release.json](../release.json)。
+- 正式版本使用原发布身份签名，版本号严格递增。Android 9 模拟器先安装上一版并保存示教点，覆盖安装新版后检查数据。构建、签名和发布步骤见[发版说明](../docs/release.md)。
 
 本机自用包可用 Gradle 参数 <code>-PpairingDir=绝对目录</code>，该目录只放设备公开证书 <code>pairing.crt</code>。它包含设备地址，切勿放入密码或私钥。公开工作流不包含个人设备信息。
 

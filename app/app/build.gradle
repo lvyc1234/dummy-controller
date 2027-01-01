@@ -3,6 +3,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
 }
+def bundleVersions = new groovy.json.JsonSlurper().parse(rootProject.file('../release.json'))
 android {
     namespace 'io.github.lvyc1234.dummy'
     compileSdk 35
@@ -11,7 +12,7 @@ android {
         applicationId 'io.github.lvyc1234.dummy'
         minSdk 28
         targetSdk 35
-        versionCode Math.max(10039, Integer.parseInt(providers.gradleProperty("buildNumber").getOrElse("10039")))
+        versionCode Math.max(bundleVersions.android as int, Integer.parseInt(providers.gradleProperty("buildNumber").getOrElse("0")))
         versionName "1.0." + versionCode
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

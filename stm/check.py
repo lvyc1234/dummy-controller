@@ -1,9 +1,12 @@
 """Offline checks, with optional build/verification of the actual release inputs."""
 from pathlib import Path
-import argparse, os, shutil, sys, subprocess, tempfile, re
+import argparse, json, os, shutil, sys, subprocess, tempfile, re
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root/"tools"))
-from ref_package import verify, read_small
+from ref_package import verify, read_small, version_code
+versions=json.loads((root.parent/"release.json").read_text(encoding="utf8"))
+ref,esp=versions["stm32"],versions["esp32"]
+release_flags=[f'-DREF_VERSION="{ref}"', f"-DTEST_REF_CODE={version_code(ref)}"]
 def run(*args):
     print("+",*args,flush=True)
     subprocess.run(args,cwd=root,check=True)
@@ -17,14 +20,14 @@ def build(ver):
 def main():
     if not __debug__:raise ValueError("Do not disable Python assertions")
     p=argparse.ArgumentParser()
-    p.add_argument("--release",type=Path,help="Directory containing the signed 1.0.38 REF and 4.2.24 ESP packages")
-    p.add_argument("--rebuild",action="store_true",help="Rebuild the loader and A/B targets for 1.0.38")
+    p.add_argument("--release",type=Path,help=f"Directory containing the signed {ref} REF and {esp} ESP packages")
+    p.add_argument("--rebuild",action="store_true",help=f"Rebuild the loader and A/B targets for {ref}")
     p.add_argument("--build-only",metavar="VERSION",help="Build loader and A/B only. Does not sign files.")
     a=p.parse_args()
     if a.rebuild or a.build_only:
         py("boot/build.py")
         if a.build_only:return build(a.build_only)
-        for v in ("1.0.38",):build(v)
+        build(ref)
     if os.environ.get("HOST_CC"):os.environ["PATH"]=str(Path(os.environ["HOST_CC"]).parent)+os.pathsep+os.environ["PATH"]
     cxx=os.environ.get("HOST_CXX","g++")
     opt=["-std=c++17","-O2","-fno-fast-math"]
@@ -41,13 +44,13 @@ def main():
             "firmware/Robot/actuators/ctrl_step/ctrl_step.cpp","firmware/Bsp/communication/ascii_processor.cpp",
             "firmware/UserApp/protocols/ascii_protocol.cpp","firmware/UserApp/protocols/can_protocol.cpp","-o",output)
         cfg=Path(tmp)/"gear-config.exe"
-        control("tests/gear/config_test.cpp",cfg,"-DREF_GEAR_TEST=1",'-DREF_VERSION="1.0.38"')
+        control("tests/gear/config_test.cpp",cfg,"-DREF_GEAR_TEST=1",*release_flags)
         run(cfg)
         conversion=Path(tmp)/"gear-motion.exe"
         control("tests/gear_motion/gear_motion.cpp",conversion)
         run(conversion)
         fold=Path(tmp)/"fold.exe"
-        control("tests/speed/fold_sim.cpp",fold,'-DREF_VERSION="1.0.38"')
+        control("tests/speed/fold_sim.cpp",fold,*release_flags)
         for encoder in (8193,8194): run(fold,str(encoder))
         control("tests/speed/control_test.cpp",ctl)
         run(ctl)
@@ -63,16 +66,15 @@ def main():
     py("tests/boot/test_usb.py")
     if a.release:
         folder=a.release.resolve()
-        for v in ("1.0.38",):
-            f=folder/("REF-Dual-"+v+".bin")
-            for slot,img in verify(read_small(f)).items():
-                assert img.version==v
-                if a.rebuild:
-                    b=root/"build"/v/slot/"Core-STM32F4-fw.bin"
-                    assert img.body==b.read_bytes(),str(b)+" differs from the signed application"
-                    print("Byte-identical",v,slot,img.digest)
-        py("../esp/release.py","verify",folder/"ESP32-OTA-4.2.24.bin")
-        os.environ["DUMMY_REF_PACKAGE"]=str(folder/"REF-Dual-1.0.38.bin")
+        f=folder/f"REF-Dual-{ref}.bin"
+        for slot,img in verify(read_small(f)).items():
+            assert img.version==ref
+            if a.rebuild:
+                b=root/"build"/ref/slot/"Core-STM32F4-fw.bin"
+                assert img.body==b.read_bytes(),str(b)+" differs from the signed application"
+                print("Byte-identical",ref,slot,img.digest)
+        py("../esp/release.py","verify",folder/f"ESP32-OTA-{esp}.bin")
+        os.environ["DUMMY_REF_PACKAGE"]=str(f)
     if shutil.which("node"):
         run("node","--test",*sorted((root.parent/"esp/tests").glob("*.test.cjs")))
     else:print("Node missing, skipped browser tests")
