@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Dummy V2 · 控制台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191e;color:#f2f6f5;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{margin:auto;max-width:940px;padding:24px 15px}header,.row,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread,header{justify-content:space-between}header{margin-bottom:24px}strong,h1{letter-spacing:.04em}b,.mint{color:#52dfbf}h1{font-size:25px;margin:12px 0 20px}h2{font-size:17px;margin:0 0 10px}small,p,label{color:#aec1c8}section{background:#19282e;border:1px solid #2c4046;border-radius:16px;padding:20px;margin-bottom:14px}form{max-width:390px;margin:10vh auto 0}button,input{border:1px solid #46616b;border-radius:9px;background:#233841;color:#fff;font:inherit;padding:10px 13px;min-height:45px}button{cursor:pointer;font-weight:600}button:disabled{opacity:.4;cursor:default}button.main{background:#56e0bd;color:#072c28;border:0}.stop{background:#bf383e;color:#fff;min-width:115px;border-color:#df5052}input{background:#0c191f;width:100%;min-width:0;margin:5px 0 14px}input[type=range]{accent-color:#56dfbd;margin:0;padding:0}.joint{display:grid;grid-template-columns:36px 1fr 68px;align-items:center;gap:12px;margin:8px 0}.joint output{font:16px monospace;text-align:right}pre{background:#0d171b;color:#c2ede4;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px;padding:14px;height:178px;overflow:auto}#note,#warn{color:#ffc78c}#console input{flex:1;min-width:110px;margin:0}#actions{position:sticky;top:0;background:#10191ef5;z-index:1;padding:8px 0 14px}#login button{width:100%;margin-top:10px}#speed{width:85px;margin:0 6px}summary{cursor:pointer}.row button{flex:auto}.cols{display:grid;gap:15px;grid-template-columns:1.2fr 1fr} [hidden]{display:none!important}@media(max-width:720px){.cols{display:block}main{padding:12px}section{padding:15px}button{padding:10px 12px}.joint{gap:5px}}
+.joint{grid-template-columns:32px minmax(0,1fr) 80px}.joint output{font-size:15px}.joint small{grid-column:2/-1;color:#ffc78c;margin-top:-8px}
+#advice{color:#ffc78c;margin:8px 0;font-size:14px}#advice:empty{display:none}
+.cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+@media(max-width:400px){#actions{gap:6px}#actions button{padding:9px 7px}.stop{min-width:0}}
+#modeRow{display:flex;align-items:center;gap:11px;justify-content:center;min-height:46px;background:#101e24;border-radius:10px;cursor:pointer;font-size:14px}
+#poseMode{appearance:none;flex:none;width:46px;height:26px;min-height:0;margin:0;padding:3px;border-radius:18px;border:0;background:#49616c;cursor:pointer}
+#poseMode:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+#poseMode:checked{background:#56e0bd}#poseMode:checked:before{transform:translateX(20px);background:#0b332d}
+#poseMode:focus-visible{outline:2px solid white;outline-offset:3px}
+#poseInfo{display:block;margin:10px 0 14px}
+#net,#links{overflow-wrap:anywhere}#net summary{font-weight:600}#brief{margin-left:10px;font-weight:400}
+#net a,#links a{color:#69e5ca}#net .cols{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+#net dl{margin:8px 0}#net dt{font-size:13px;color:#aec1c8}#net dd{margin:0 0 10px}
+#net form{margin:0;max-width:none}#net fieldset{margin:0;padding:0;min-width:0;border:0}
+#net select{font:inherit;background:#233841;color:white;border:1px solid #46616b;border-radius:9px;padding:8px;min-height:44px}
+#net input[type=checkbox]{width:19px;min-height:19px;margin:0 6px 0 0;vertical-align:middle;accent-color:#56dfbd}
+#net form .spread{margin-bottom:12px}#netMsg{color:#ffc78c}#net code{font-size:13px;user-select:all}
+#net button.main{width:100%;margin-top:10px}#links a{display:block;margin:8px 0}
+#sys progress{width:100%;height:14px;accent-color:#56e0bd}
+#sys input[type=checkbox]{width:18px;min-height:18px;vertical-align:middle;margin:0 7px 0 0}
+#sys summary{font-weight:600}#sys .cols{margin-top:18px}#serviceMsg,#trialBox{color:#ffc78c}
+#sys small{display:block;margin:8px 0}#sys p{overflow-wrap:anywhere}
+#gearCard{margin:16px 0 20px;padding:15px;border:1px solid #36505a;border-radius:12px;background:#102028}
+#gearBadge{display:inline-block;margin-left:10px;color:#75ebd0;font-size:13px;font-weight:500}
+#gearCard summary{font-size:17px}#gearCard .spread{margin:14px 0}
+#gearCard fieldset{min-width:0;border:0;padding:0;margin:0}
+#gearRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#gearRows div{display:grid;align-items:center;gap:9px;grid-template-columns:28px minmax(72px,1fr) minmax(82px,1fr);padding:10px;border-radius:9px;background:#192e36}
+#gearRows input,#gearRows select{background:#0c191f;width:100%;min-width:0;padding:7px 8px;margin:0;color:#fff;border:1px solid #46616b;border-radius:8px;font:inherit;min-height:44px}
+#gearRows input:invalid{border-color:#ffb36b}
+#gearRows input:disabled,#gearRows select:disabled{color:#b0c2ca}
+#gearCard label{display:block;margin:12px 0;color:#e1eded}#gearCard input[type=checkbox]{accent-color:#56dfbd}
+#gearChanges{font-variant-numeric:tabular-nums;color:#75ebd0}
+#gearChanges:empty{display:none}
+#gearNotice{margin:0 0 12px;color:#ffc78c}
+@media(max-width:660px){#gearRows{grid-template-columns:minmax(0,1fr)}#gearCard{padding:11px}#gearRows div{padding:8px;gap:6px}#gearBadge{display:block;margin-left:0}}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#0b1519;border-radius:13px;padding:5px;margin:15px 0}
+nav button{padding:8px 2px;background:none;border:0;color:#aec1c8;font-size:clamp(13px,3.8vw,15px)}
+nav button[aria-pressed=true]{color:#75ebd0;background:#214039}
+#sys h1,#net h1{margin:0;font-size:21px}#brief{margin:0}
+#portForm{border-top:1px solid #36505a;margin-top:18px;padding-top:18px}#portMsg{color:#ffc78c}
+#portFields .cols{margin-top:8px}#portFields label{display:block}#portForm small{display:block;margin-bottom:12px}
+#net dd a+a{display:block;font-size:13px;margin-top:4px}
+nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+#refService,#j6Card{border-top:1px solid #36505a;margin:20px 0 0;padding-top:18px}
+#refService h2,#j6Card h2{margin:0}
+#refInfo,#refMsg,#j6Hint{overflow-wrap:anywhere}
+#refMsg,.amber{color:#ffc78c}
+#refMsg:empty{display:none}
+#refService progress{display:block}#refPercent{font-variant-numeric:tabular-nums}
+#j6Card span{line-height:1.5}
+#j6Card input[type=checkbox]{min-height:20px;height:20px;width:20px;vertical-align:middle;accent-color:#56dfbd;margin:0 6px 0 0}
+#overrides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#overrides label{display:flex;align-items:center;background:#101e24;border-radius:9px;padding:6px 10px}
+#overrides input[type=number]{width:68px;min-height:38px;margin:0 0 0 auto;padding:4px 7px}
+#overrides input:disabled{opacity:.45}
+@media(max-width:420px){nav{gap:2px;padding:3px}nav button{font-size:13px}#overrides label{padding:6px}}
+@media(max-width:315px){nav,#overrides{grid-template-columns:repeat(2,1fr)}}
+</style>
+<main>
+<header><strong><b>◈</b>　DUMMY V2</strong><small>REF　/　安全控制台</small></header>
+<form id="login">
+<section><small class="mint">01　 /　操作员登录</small><h1>连接机械臂</h1>
+<label>用户名<input id="user" name="user" value="admin" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>密码<input id="pwd" type="password" name="password" required autocomplete="current-password"></label>
+<button id="signin" class="main">登录</button><p id="note" role="status">首次访问请核对设备证书。请在现场确认机械臂状态。</p>
+<div id="links"></div>
+<small>新设备的用户名和密码均为 admin。升级后请使用原账户。登录成功会断开上一控制端。登录不会使能电机，请先确认工作区安全。</small></section></form>
+<div id="panel" hidden>
+<div class="spread"><b id="state">正在连接</b><button id="logout">退出登录</button></div>
+<nav aria-label="控制台页面"><button id="toControl" aria-controls="control">机械臂控制</button><button id="toNet" aria-controls="net">网络与证书</button><button id="toSys" aria-controls="sys">系统维护</button></nav>
+<div id="actions" class="row"><button class="stop" id="stop">软件停止</button><button id="enableMotor" data-op="!START">使能</button><button id="disableMotor" data-op="!DISABLE">失能</button></div>
+<p id="gearNotice" role="status" hidden></p>
+<section id="sys" hidden><h1>系统维护</h1>
+<details id="gearCard">
+<summary>电机减速比与方向<span id="gearBadge">STM32 主控</span></summary>
+<div class="spread"><span id="gearMsg" role="status" class="amber">请读取主控配置。</span><button id="gearRead" disabled>读取主控配置</button></div>
+<small>每行依次为关节、减速比和转动方向。减速比指关节转 1 圈时电机转动的圈数，填写 1 至 100 的整数。正向表示电机与关节角度同号。</small>
+<p class="amber">J6 裸轴直驱填 1。只有实际装好 30∶1 减速器后才填 30。填写错误可能导致反转或超行程。</p>
+<fieldset id="gearFields" disabled><div id="gearRows"></div></fieldset>
+<p id="gearChanges" aria-live="polite"></p>
+<label><input id="gearSafe" type="checkbox" autocomplete="off" disabled>已支撑机械臂，确认失能、动力隔离且逻辑供电稳定，逐轴核对了实际减速比和方向，无其他控制端操作。</label>
+<div class="row"><button id="gearSave" class="main" disabled>保存六轴配置到主控</button></div>
+<small>保存后需重启主控，重新读取并核对配置和零位。页面不会自动使能或试动。</small>
+</details>
+<h2>ESP32 无线桥</h2><small class="mint" id="versionHint"></small>
+<div class="spread"><p id="sysInfo">正在读取设备信息…</p><button id="refreshSys">刷新状态</button></div>
+<div id="trialBox" hidden><p id="remaining"></p><div class="row"><button id="confirmWifi" class="main">确认替换 Wi-Fi</button><button id="cancelWifi">立即恢复原网络</button></div></div>
+<div id="serviceActions">
+<label><input id="safety" type="checkbox" autocomplete="off">已确认机械臂停稳、有支撑、无负载，动力已隔离，其他控制端已停止</label>
+<div class="cols"><div><h2>无线桥固件升级</h2>
+<small>仅限本机型签名的 OTA .bin。写入会覆盖备用槽，完成后自动重启。请保持供电和页面打开。</small>
+<input type="file" id="firmware" accept=".bin,application/octet-stream">
+<progress value="0" max="100" id="progress"></progress>
+<p id="percent"></p><div class="row"><button id="upgrade" class="main" disabled>校验并升级</button><button id="back" disabled>暂无可回退版本</button></div></div>
+<div><h2>更换 Wi-Fi</h2>
+<label>2.4 GHz 网络名称<input id="ssid" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<label>Wi-Fi 密码<input id="wifiPass" type="password" autocomplete="new-password"></label>
+<small>请在 3 分钟内切到新网络，重新登录并确认替换。超时或断电自动恢复原网络。固定地址需与新网络兼容。</small>
+<button id="tryWifi" disabled>试用新网络</button></div></div></div>
+<p id="serviceMsg" role="status"></p>
+<div id="refService">
+<div class="spread"><h2>STM32 主控</h2><button id="refRead">读取主控版本</button></div>
+<p id="refInfo" class="mint">首次迁移需先通过 ST-Link 安装引导程序和基线应用。</p>
+<small>仅升级 REF 主控。先支撑机械臂、失能，再隔离动力。请选择双槽签名 .bin 文件。断电、退出页面或丢失连接会中断传输。试启动后将核对运行槽和版本。</small>
+<label>主控升级包<input type="file" id="refFile" accept=".bin,application/octet-stream"></label>
+<label><input id="refSafe" type="checkbox" autocomplete="off">机械臂已停稳、支撑到位、无负载，电机动力已隔离，逻辑供电稳定，无其他人操作。允许覆盖备用槽或切换至旧版本并重启主控。</label>
+<p id="refPercent"></p><progress value="0" max="100" id="refProgress" aria-label="主控写入进度"></progress>
+<p id="refMsg" role="status"></p>
+<div class="row"><button id="refInstall" class="main" disabled>校验并升级主控</button><button id="refRoll" disabled>回退主控</button></div>
+</div>
+</section>
+<section id="net" hidden>
+<h1>网络与证书</h1><small class="mint" id="brief"></small>
+<div class="cols"><div>
+<div class="spread"><h2>当前地址</h2><button id="refreshNet">刷新并还原</button></div>
+<dl id="addresses"></dl>
+<small>从其他入口登录将接管当前连接。IPv6 链路本地地址仅供查看。</small>
+<div id="certInfo" hidden><h2 class="mint">证书与配对</h2>
+<p>地址或域名变化后，设备会重新签发自签名证书。请通过 USB 串口发送 <code>network-info</code> 核对证书指纹。App 配对使用公钥指纹。</p>
+<dl id="digests"></dl><a href="/api/cert" download="robot-certificate.pem">下载当前设备证书</a></div>
+</div>
+<form id="netForm" autocomplete="off" autocapitalize="none" spellcheck="false">
+<fieldset id="netFields" disabled>
+<h2>地址分配</h2>
+<label class="spread">IPv4<select id="mode4"><option value="">自动 · DHCP</option><option value="1">固定地址</option></select></label>
+<div id="static4" hidden>
+<label>IPv4 地址<input id="ip4" placeholder="192.168.1.15" maxlength="15"></label>
+<label>子网掩码<input id="mask4" placeholder="255.255.255.0" maxlength="15"></label>
+<label>网关（可选）<input id="gateway4" maxlength="15"></label>
+<label>DNS（可选）<input id="dns4" maxlength="15"></label>
+</div>
+<label class="spread">IPv6<select id="mode6"><option value="">自动 · SLAAC</option><option value="1">固定地址</option></select></label>
+<div id="static6" hidden>
+<label>IPv6 地址 · /64<input id="ip6" placeholder="fd12:3456:789a::15" maxlength="47"></label>
+<label>IPv6 网关（留空使用路由通告）<input id="gateway6" placeholder="fe80::1" maxlength="47"></label>
+<small>地址可带方括号，请省略 /64 和接口编号。</small>
+</div>
+<label>自定义域名（可选）<input id="domain" maxlength="127" placeholder="arm.local 或 arm.example.com"></label>
+<small>只填域名。填写 arm.local 这类名称后，mDNS 只广播新名称。留空或填写其他域名时广播默认名称。其他域名需自行配置 DNS 的 A 和 AAAA 记录。</small>
+<p>修改后无线桥将重启并中断控制。若无法连接，可通过 USB 串口发送 <code>reset-network</code> 恢复自动获取。</p>
+<label><input id="still" type="checkbox">已确认机械臂停稳，可以中断连接</label>
+<button id="saveNet" class="main" disabled>保存并重启无线桥</button>
+</fieldset>
+<div id="netMsg" role="status"></div>
+</form></div>
+<form id="portForm" hidden autocomplete="off">
+<h2>访问端口</h2>
+<small>IPv4 和 IPv6 共用设置。固定端口 80 跳转到 443，443 提供 HTTPS 和 WSS。附加 HTTP 将跳转至附加 HTTPS，后者关闭时跳转至 443。</small>
+<fieldset id="portFields" disabled>
+<div class="cols">
+<div><label><input type="checkbox" id="httpOn">附加 HTTP 跳转</label><input id="httpPort" inputmode="numeric" maxlength="5" aria-label="附加 HTTP 端口"></div>
+<div><label><input type="checkbox" id="httpsOn">附加 HTTPS / WSS</label><input id="httpsPort" inputmode="numeric" maxlength="5" aria-label="附加 HTTPS 端口"></div>
+</div>
+<small id="portState"></small>
+<label><input id="portSafe" type="checkbox">已确认停稳、有支撑、无负载，动力已隔离，可以重启无线桥</label>
+<button id="savePorts" class="main" disabled>仅保存端口并重启</button>
+</fieldset><p id="portMsg" role="status"></p></form>
+</section>
+<div id="control"><section><strong id="warn">所有操作点击即发送。失能前请支撑机械臂，防止下坠。断网不会自动停止，请准备实体急停。</strong></section>
+<div class="cols">
+<div>
+<section><div class="spread"><h2>关节目标 · °</h2><button id="read">读取并同步</button></div>
+<p id="sync">已使能且静止时先同步，再核对六轴目标。</p>
+<div id="sliders"></div>
+<div id="correction" class="mint"></div>
+<p id="advice" role="status"></p>
+<div class="spread"><label>速度<input id="speed" type="number" min="1" max="100" value="10"></label><button id="move" class="main" disabled>提交六轴目标</button></div>
+<p>拖动滑块不会发送指令。提交后请等机械臂停稳，再重新同步。</p>
+<div id="j6Card"><div class="spread"><h2>分轴速度</h2><button id="j6Check">检测支持</button></div>
+<p id="j6Hint">检测后，可单独覆盖每轴速度。旧主控仍使用统一速度。</p><div id="overrides" hidden></div>
+<small id="profile">未识别 REF1 时沿用旧主控范围。</small>
+<small id="j6Help" hidden>勾选的轴使用右侧档位（1–100），其余轴沿用全局速度。仅适用于提交六轴目标和关节目标模式的姿态操作。各轴可能先后到达，路径会变化。</small></div></section>
+</div>
+<div>
+<section><h2>姿态操作</h2>
+<label id="modeRow"><span id="cmdModeLabel">命令模式</span>
+<input id="poseMode" type="checkbox" role="switch" autocomplete="off" aria-label="关节目标模式" aria-describedby="poseInfo">
+<span id="jointModeLabel">关节目标模式</span></label>
+<small id="poseInfo" role="status"></small>
+<div class="row"><button id="goHome" data-op="!HOME">去 Home</button><button id="goRest" data-op="!RESET">去休息姿态</button></div></section>
+<section><div class="spread"><h2>指令与反馈</h2><button id="clear">清屏</button></div>
+<pre id="log" aria-live="polite"></pre>
+<div id="console" class="row"><input id="cmd" placeholder="#GETJPOS" maxlength="111" autocapitalize="off" spellcheck="false"><button id="send">发送</button></div>
+<p>仅支持单行命令。清屏不会清空运动队列。</p></section>
+<section><details><summary>设备与账户</summary>
+<p>WSS <span id="currentPort">443</span>　·　TX 26　RX 27　115200<br>原始 TCP 和 MQTT 已关闭。15 分钟无串口指令后会话过期。</p>
+<label>用户名<input id="editUser" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+<label>当前密码<input id="old" type="password" autocomplete="current-password"></label>
+<label>新密码（留空保留原密码）<input id="next" type="password" autocomplete="new-password"></label>
+<small>用户名和密码各最多 64 个 UTF-8 字节，区分大小写，无组合要求。只改用户名也要输入当前密码。</small>
+<p id="editNote" role="status"></p>
+<button id="change">保存账户并退出</button></details></section>
+</div></div></div>
+</div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const limits=[[-170,170],[-73,90],[35,180],[-180,180],[-120,120],[-720,720]];
+let ws=null,timer=null,wait=0,synced=0,buffer='',base=[],pending=false;
+function log(s){let a=$('log');a.textContent=(a.textContent+s+'\n').slice(-3500);a.scrollTop=a.scrollHeight}
+const axes=limits.map(([min,max],i)=>{
+  let row=document.createElement('div');row.className='joint';
+  let t=document.createElement('b'); t.textContent='J'+(i+1);
+  let input=document.createElement('input'),o=document.createElement('output');
+  Object.assign(input,{type:'range',min,max,step:0.01,disabled:true});
+  input.setAttribute('aria-label',t.textContent);o.textContent='—';
+  const hint=document.createElement('small');hint.hidden=true;
+  input.onpointerdown=clearAdvice;
+  input.onkeydown=clearAdvice;
+  input.oninput=()=>{clearAdvice();setTarget(i,Number(input.value));showChanges()};
+  row.append(t,input,o,hint);$('sliders').append(row);
+  return {input,o,hint};
+});
+function fresh(){return synced!==0 && Date.now()-synced<=30000}
+function clearAdvice(){$('advice').textContent=''}
+function showChanges(){
+  $('correction').textContent=base.map((x,i)=>x===nearest(i,x)?'':'J'+(i+1)+' 实测 '+x+'° → 提交 '+axes[i].input.value+'°').filter(Boolean).join('　');
+}
+function nearest(i,x){
+  const [lo,hi]=limits[i];
+  return Math.min(hi,Math.max(lo,x));
+}
+function setTarget(i,x){
+  const {input,o}=axes[i],target=nearest(i,x);
+  input.value=target;o.textContent=target+'°';
+  if(target!==x){
+    const tip=$('advice');
+    tip.textContent+=(tip.textContent?'　':'')+'J'+(i+1)+' 的 '+x+'° 超出范围，目标已调整为 '+target+'°。';
+  }
+}
+function reset(msg){
+  wait=synced=0; base=[];$('move').disabled=true;
+  $('correction').textContent='';
+  $('advice').textContent='';
+  $('sync').textContent=msg||'请先在已使能、静止时读取六轴位置。';
+  axes.forEach(({input,o,hint},i)=>{
+    input.disabled=true;[input.min,input.max]=limits[i];o.textContent='—';hint.hidden=true;
+  });
+}
+function parse(s){
+  if(!s || s==='@pong')return;
+  if(s.startsWith('@ready ')&&!gearProbed&&ws?.readyState===1&&!maintaining&&!netSaving&&!refLock){
+    gearProbed=true;
+    ws.send('?REF\n')
+  }
+  if(s.startsWith('GEAR1 ')||s.startsWith('error GEAR')){acceptGear(s);return}
+  if(gearJob&&(s==='@rejected'||s==='@uart_error'))gearFailure();
+  const firmware=/^REF1 [AB] (\d+\.\d+\.\d+) (?:-|\d+\.\d+\.\d+) idle [012]$/.exec(s);
+  if(firmware){useRef(true);gearVersion(firmware[1])}
+  if(s==='ok J6/1 v=1..100 modes=1,2,3')setJ6(true);
+  log('← '+s);
+  if(s==='@rejected'){reset('设备拒绝了这条指令。请核对命令格式及各轴目标范围后重新同步。');return}
+  if(!wait||Date.now()>wait||!/^ok(?: -?\d+\.\d{2}){6}$/.test(s))return;
+  wait=0;
+  let v=s.split(' ').slice(1).map(Number);
+  if(!v.every(Number.isFinite)){reset('读数格式错误，请重新同步。');return}
+  base=v;synced=Date.now();clearAdvice();
+  axes.forEach(({input,hint},i)=>{
+    const [lo,hi]=limits[i],x=v[i];
+    // Include the measured position on the track but keep every target legal.
+    input.min=Math.min(lo,x);input.max=Math.max(hi,x);
+    setTarget(i,x);input.disabled=false;
+    hint.hidden=x>=lo&&x<=hi;
+    hint.textContent=hint.hidden?'':'实测 '+x+'°';
+  });
+  showChanges();
+  $('sync').textContent='已读取角度，30 秒内可提交一次。点击提交将立即发送全部六轴目标。';
+  $('move').disabled=false;
+}
+async function post(path,body=''){
+  return fetch(path,{method:'POST',headers:{'Content-Type':'text/plain'},body,cache:'no-store',signal:AbortSignal.timeout(14000)});
+}
+function leave(msg){
+  clearRef();
+  systemReset();
+  clearInterval(timer);reset();clearNetwork();
+  let old=ws;ws=null;if(old)old.close();
+  $('panel').hidden=true;$('login').hidden=false;$('note').textContent=msg;
+  for(let id of ['cmd','pwd','old','next'])$(id).value='';
+  $('log').textContent=buffer='';
+}
+const pages={control:'toControl',net:'toNet',sys:'toSys'};
+function showPage(name,refresh=true){
+  if(netSaving||maintaining||gearSaving())return;
+  $('gearSafe').checked=false;
+  if(name!=='sys')$('refSafe').checked=$('safety').checked=false;
+  if(name!=='net'){$('portSafe').checked=$('still').checked=false;updateSaveButton()}
+  if(netInfo?.trial||sys?.state==='trial')name='sys';
+  if(!Object.prototype.hasOwnProperty.call(pages,name))name='control';
+  for(const [section,button] of Object.entries(pages)){
+    $(section).hidden=section!==name;
+    $(button).setAttribute('aria-pressed',String(section===name));
+  }
+  $('enableMotor').hidden=$('disableMotor').hidden=name!=='control';
+  gearButtons();
+  if(name==='sys'&&gearRequired&&!gearJob)readGear();
+  if(name==='sys'&&refresh)void refreshSystem();
+  if(name==='net'&&!netInfo)void loadNetwork();
+}
+for(const [section,button] of Object.entries(pages)){
+  $(button).onclick=()=>{
+    if(netSaving||maintaining||gearSaving()||netInfo?.trial||sys?.state==='trial')return;
+    if(location.hash!=='#'+section)window.history?.pushState(null,'','#'+section);
+    showPage(section);
+  };
+}
+window.addEventListener('popstate',()=>{if(ws)showPage(location.hash?.slice(1))});
+function openSocket(recovered=false){
+  let client=new WebSocket('wss://'+location.host+'/ws'); ws=client;
+  client.onopen=()=>{
+    if(client!==ws)return;
+    clearGear();
+    $('panel').hidden=false;$('login').hidden=true;
+    $('state').textContent='● 已连接 · 独占无线控制';reset();resetPoseMode();
+    $('currentPort').textContent=location.port||'443';
+    void loadNetwork();
+    showPage(recovered?'sys':location.hash?.slice(1),!recovered);
+    client.send('?status');
+    timer=setInterval(()=>{
+      if(wait&&Date.now()>wait)reset('没有收到完整关节数据，请核对是否已使能。');
+      if(synced&&Date.now()-synced>30000)reset('读数已过期，请重新同步。');
+      if(client.readyState===1)client.send('?ping');
+    },3000);
+  };
+  client.onmessage=({data})=>{
+    if(client!==ws)return;
+    if(data.startsWith('@')){parse(data);return}
+    let lines=(buffer+data).split('\n');buffer=lines.pop().slice(-512);
+    for(let l of lines)parse(l.trim());
+  };
+  client.onclose=event=>{
+    if(ws!==client)return;
+    if(rebooting)return;
+    if(event?.code===4001){leave('其他控制端已登录，本端已退出。请现场核实机械臂状态。');return}
+    // The bridge can close WSS before the /network response reaches us.
+    if(netSaving){
+      clearInterval(timer);reset();
+      $('panel').hidden=true;$('login').hidden=false;$('signin').disabled=true;
+      $('note').textContent='控制连接已断开，正在确认网络配置是否已保存…';
+      return;
+    }
+    leave(netWarning||'连接已关闭，可能已在其他端登录。请确认现场安全后重新登录。');
+  };
+}
+const fieldOK=s=>s.length>0&&!/[\r\n\0]/.test(s)&&new TextEncoder().encode(s).length<=64;
+let currentUser='';
+try{$('user').value=localStorage.getItem('dummy-user')||'admin'}catch{}
+function setUser(name){
+  currentUser=name;$('editUser').value=$('user').value=name;
+  try{localStorage.setItem('dummy-user',name)}catch{}
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault(); if(pending||ws)return;
+  const name=$('user').value;
+  if(!fieldOK(name)||!fieldOK($('pwd').value)){$('note').textContent='请输入用户名和密码，每项最多 64 字节。';return}
+  pending=true;$('signin').disabled=true;$('note').textContent='正在验证…';
+  try{
+    let p=$('pwd').value;$('pwd').value='';
+    let r=await post('/login',name+'\n'+p);
+    if(!r.ok){$('note').textContent=({401:'用户名或密码错误',409:'设备维护中，请稍后再试。',429:'尝试次数过多，请等待 60 秒。'})[r.status]||'验证失败，请核对设备地址。';return}
+    setUser(name);$('editNote').textContent='';
+    $('note').textContent='正在建立控制连接…';openSocket();
+  }catch{$('note').textContent='连接失败，请核对网络与证书。'}
+  finally{pending=false;$('signin').disabled=false}
+};
+$('logout').onclick=async()=>{
+  try{if((await post('/logout')).ok){leave('已退出。断开页面不会使机械臂停止。');return}}catch{}
+  leave('未确认服务器已注销，请检查设备连接。');
+};
+$('change').onclick=async()=>{
+  const name=$('editUser').value,old=$('old').value,next=$('next').value,note=$('editNote');
+  if(!fieldOK(name)||!fieldOK(old)||(next&&!fieldOK(next))){note.textContent='用户名和当前密码不能为空，每项最多 64 字节。';return}
+  if(name===currentUser&&!next){note.textContent='账户未更改。';return}
+  $('change').disabled=true;$('old').value=$('next').value='';note.textContent='正在保存…';
+  try{
+    const r=await post('/account',[old,name,next].join('\n'));
+    if(r.ok){setUser(name);leave('账户已更新，请重新登录。');return}
+    note.textContent=({401:'当前密码错误或会话已过期。',429:'尝试次数过多，请等待 60 秒。'})[r.status]||'未保存，请核对账户信息。';
+  }catch{note.textContent='无法确认保存结果，请重新登录核对。'}
+  finally{$('change').disabled=false}
+};
+function validateJoint(s){
+  const split=s.startsWith('J6[');
+  if(!split&&!/^[&>]/.test(s))return true;
+  const parts=(split?s.slice(3,-1):s.slice(1)).split(',');
+  const bad=split?!j6Enabled||!s.endsWith(']')||parts.length!==12||parts.slice(6).some(p=>!(+p>=1&&+p<=100)):
+    (parts.length!==6&&parts.length!==7)||(parts.length===7&&!(+parts[6]>0&&+parts[6]<=100));
+  if(bad||parts.some(p=>p.length>(split?8:9)||!/^-?\d+(?:\.\d{1,3})?$/.test(p))){
+    $('advice').textContent=split?'请先检测分轴速度支持，使用 J6[六个角度,六个速度]，速度为 1–100。':'请用英文逗号分隔六个关节角，可附加速度（大于 0 且不超过 100）。';return false;
+  }
+  for(let i=0;i<6;i++){
+    const [lo,hi]=limits[i],x=+parts[i];
+    if(x<lo||x>hi){
+      $('advice').textContent='未发送。J'+(i+1)+' 目标应在 '+lo+'° 至 '+hi+'° 之间。';
+      log($('advice').textContent);
+      return false;
+    }
+  }
+  return true;
+}
+function send(s,read=false){
+  const stopping=s==='!STOP'||s==='!DISABLE';
+  if(s.startsWith('#GEAR')||s.startsWith('?GEAR')){log('请在「系统维护 → 电机减速比与方向」中操作。');return}
+  if(stopping&&gearSaving())gearFailure();
+  if(!stopping&&gearBlocked()&&!s.startsWith('?')&&!s.startsWith('#GET')){
+    log('请先在系统维护中核实六轴传动配置。');return
+  }
+  if((netSaving||maintaining||netInfo?.trial||sys?.trial||refLock)&&!stopping){message('维护期间禁止发送指令');return}
+  if(!ws||ws.readyState!==1){$('state').textContent='当前没有控制连接';return}
+  if(!s||s.length>(s.startsWith('J6[')?111:62)||!(/^[\x20-\x7e]+$/).test(s)){log('请输入单行 ASCII 命令，普通指令最长 62 字节，J6 最长 111 字节。');return}
+  if(!validateJoint(s))return;
+  reset();
+  if(read){wait=Date.now()+3500;$('sync').textContent='等待读取…'}
+  ws.send(s+'\n');log('→ '+s);
+}
+$('read').onclick=()=>{
+  if(!refProfile&&!profileProbed){send('?REF');profileProbed=true}
+  send('#GETJPOS',true);
+};
+$('move').onclick=()=>{
+  if(!fresh()){reset('读数已过期，请重新同步。');return}
+  let v=axes.map(a=>+a.input.value),speed=+$('speed').value;
+  if(v.some((x,i)=>x!==nearest(i,x))){
+    clearAdvice();v.forEach((x,i)=>setTarget(i,x));return;
+  }
+  if(!Number.isInteger(speed)||speed<1||speed>100){$('advice').textContent='速度请填写 1–100 的整数。';return}
+  if(v.every((x,i)=>x===base[i])){$('advice').textContent='目标与读数相同，未发送。';return}
+  sendTarget(v,speed);
+};
+$('send').onclick=()=>{let s=$('cmd').value.trim();$('cmd').value='';send(s,s==='#GETJPOS')};
+$('stop').onclick=()=>send('!STOP');
+const poses={'!HOME':[0,0,90,0,0,0],'!RESET':[0,-73,180,0,0,0]};
+function updatePoseMode(){
+  const joint=$('poseMode').checked,speed=Number($('speed').value);
+  const valid=Number.isInteger(speed)&&speed>=1&&speed<=100;
+  $('cmdModeLabel').className=joint?'':'mint';
+  $('jointModeLabel').className=joint?'mint':'';
+  $('poseInfo').textContent=!joint?'发送 !HOME / !RESET，主控使用固定速度 10。':
+    valid?'使用预设六轴角度，当前速度 '+speed+'。可在关节目标区调整速度。':'请在关节目标区输入 1–100 的整数速度。';
+  $('goHome').disabled=$('goRest').disabled=joint&&!valid;
+  return !joint||valid;
+}
+function resetPoseMode(){$('poseMode').checked=false;updatePoseMode()}
+$('poseMode').onchange=updatePoseMode;
+$('speed').oninput=updatePoseMode;
+resetPoseMode();
+document.querySelectorAll('[data-op]').forEach(el=>el.onclick=()=>{
+  const op=el.dataset.op;
+  if(!poses[op]||!$('poseMode').checked){send(op);return}
+  if(!updatePoseMode())return;
+  sendTarget(poses[op],Number($('speed').value));
+});
+$('clear').onclick=()=>{$('log').textContent=''};
+// Keep the original sliders and packet format for older REF controllers.
+let refProfile=false,profileProbed=false,j6Enabled=false,j6Deadline=0;
+const speeds=limits.map((_,i)=>{
+  const row=document.createElement('label'),on=document.createElement('input'),speed=document.createElement('input');
+  Object.assign(on,{type:'checkbox',checked:false});
+  Object.assign(speed,{type:'number',min:1,max:100,step:1,value:10,disabled:true});
+  speed.setAttribute('aria-label','J'+(i+1)+' 速度');
+  on.onchange=()=>{speed.disabled=!on.checked;updatePoseMode()};
+  row.append(on,'J'+(i+1),speed);$('overrides').append(row);
+  return {on,speed};
+});
+function useRef(yes){
+  if(refProfile===yes)return;
+  refProfile=yes;
+  limits[4]=yes?[-100,100]:[-120,120];limits[5]=yes?[-180,180]:[-720,720];
+  const pendingRead=wait;
+  reset(yes?'已识别 REF1。J5 ±100°，J6 ±180°，请重新同步。':'请重新同步。');
+  if(yes&&pendingRead){wait=pendingRead;$('sync').textContent='已识别 REF1，等待读取…'}
+  gearProfile();
+}
+function setJ6(yes){
+  j6Enabled=yes;j6Deadline=0;
+  $('overrides').hidden=$('j6Help').hidden=!yes;
+  $('j6Hint').textContent=yes?'已支持。仅勾选的轴覆盖全局速度。':'未检测到支持，仍使用统一速度。';
+  if(!yes)for(const {on,speed} of speeds){on.checked=false;speed.disabled=true;speed.value=10}
+}
+$('j6Check').onclick=()=>{
+  if(!ws||ws.readyState!==1||maintaining||netSaving||sys?.trial||netInfo?.trial||refLock)return;
+  setJ6(false);$('j6Hint').textContent='正在检测…';
+  j6Deadline=Date.now()+2000;
+  profileProbed=true;send('?REF');send('?J6');
+  setTimeout(()=>{if(j6Deadline&&Date.now()>=j6Deadline)setJ6(false)},2050)
+};
+function sendTarget(q,v){
+  if(!j6Enabled||!speeds.some(x=>x.on.checked)){send('&'+q.join(',')+','+v);return}
+  const values=speeds.map(x=>x.on.checked?Number(x.speed.value):v);
+  if(!values.every(n=>Number.isInteger(n)&&n>=1&&n<=100)){
+    $('advice').textContent=$('poseInfo').textContent='勾选的关节速度请填写 1–100 的整数。';return
+  }
+  send('J6['+q.concat(values).join(',')+']')
+}
+const netKeys=['ip4','mask4','gateway4','dns4','ip6','gateway6','domain'];
+let netInfo=null,netSaving=false,netWarning='';
+function netStatus(text){$('netMsg').textContent=text}
+function setNetworkMode(){
+  $('static4').hidden=!$('mode4').value;
+  $('static6').hidden=!$('mode6').value;
+}
+$('mode4').onchange=setNetworkMode;$('mode6').onchange=setNetworkMode;
+function updateSaveButton(){
+  $('saveNet').disabled=!netInfo||netSaving||maintaining||!$('still').checked;
+  $('savePorts').disabled=!netInfo?.ports||netSaving||maintaining||!$('portSafe').checked;
+}
+$('still').onchange=updateSaveButton;
+function setSaving(busy){
+  netSaving=busy;
+  $('netFields').disabled=busy||!netInfo;
+  $('portFields').disabled=busy||!netInfo?.ports;
+  $('portSafe').checked=false;
+  $('refreshNet').disabled=$('logout').disabled=$('change').disabled=busy;
+  $('still').checked=false;updateSaveButton();
+}
+function clearNetwork(){
+  netInfo=null;netWarning='';setSaving(false);
+  $('signin').disabled=false;
+  $('links').textContent=$('brief').textContent=$('addresses').textContent=$('digests').textContent='';
+  $('certInfo').hidden=$('portForm').hidden=true;netStatus('');
+  $('portMsg').textContent=$('portState').textContent='';
+  $('httpPort').value=$('httpsPort').value='';$('httpOn').checked=$('httpsOn').checked=false;
+  for(const id of netKeys)$(id).value='';
+  $('mode4').value=$('mode6').value='';setNetworkMode();
+}
+function networkLink(host,port=Number(location.port)||443){
+  const a=document.createElement('a');
+  const authority=(host.includes(':')?'['+host+']':host)+(port===443?'':':'+port);
+  a.href='https://'+authority+'/';
+  a.textContent=port===443?host:authority;a.rel='noopener noreferrer';a.target='_blank';
+  return a;
+}
+const localName=s=>/\.local$/i.test(s);
+const linkLocal=s=>/^fe[89ab][0-9a-f]:/i.test(s);
+function showNetwork(n){
+  const box=$('addresses');
+  box.textContent='';
+  function add(name,value,link=false){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=name;
+    if(link&&value){
+      dd.append(networkLink(value));
+      if(n.ports?.httpsReady)dd.append(networkLink(value,location.port?443:n.ports.https));
+    }else dd.textContent=value||'未获取';
+    box.append(dt,dd);
+  }
+  add('IPv4',n.ip4,true);
+  if(n.ip4){add('掩码',n.mask4);add('网关',n.gateway4);add('DNS',n.dns4)}
+  if(!n.ip6.length)add('IPv6','');
+  for(const ip of n.ip6)add(linkLocal(ip)?'IPv6 链路本地':'IPv6',ip,!linkLocal(ip));
+  const custom=localName(n.domain),host=custom?n.domain:n.mdns;
+  const discovery=n.discovery?'mDNS 已启动':'mDNS 未启动';
+  add('局域网发现',discovery);
+  add(custom?'自定义域名 · mDNS':'mDNS 名称',host,n.discovery);
+  if(!custom)add('自定义域名',n.domain||'未设置',!!n.domain);
+  add('设备 ID',n.id);
+  if(Number.isInteger(n.heapFree)&&Number.isInteger(n.heapMin))
+    add('空闲堆内存',(n.heapFree/1024).toFixed(1)+' KiB · 启动后最低 '+(n.heapMin/1024).toFixed(1)+' KiB');
+  if(Number.isInteger(n.nvsAvailable)&&n.nvsAvailable>=0)add('NVS 可用条目',String(n.nvsAvailable));
+  $('brief').textContent=[n.ip4||n.ip6.find(ip=>!linkLocal(ip)),n.domain||host,discovery].filter(Boolean).join(' · ');
+  for(const [name,value] of [['证书 DER SHA-256',n.fingerprint],['公钥 SPKI SHA-256',n.spki]]){
+    const dt=document.createElement('dt'),dd=document.createElement('dd'),code=document.createElement('code');
+    dt.textContent=name;code.textContent=value||'不可用';dd.append(code);$('digests').append(dt,dd);
+  }
+  $('certInfo').hidden=false;
+  if(n.ports){
+    $('portForm').hidden=false;
+    for(const type of ['http','https']){
+      $(type+'Port').value=String(n.ports[type]);
+      $(type+'On').checked=n.ports[type+'On'];
+    }
+    const state=k=>n.ports[k+'Ready']?'已监听':n.ports[k+'On']?'监听失败':'已关闭';
+    $('portState').textContent='当前附加端口　HTTP '+n.ports.http+' '+state('http')+'　HTTPS '+n.ports.https+' '+state('https');
+  }
+  for(const id of netKeys)$(id).value=n.profile[id];
+  $('mode4').value=n.profile.ip4?'1':'';
+  $('mode6').value=n.profile.ip6?'1':'';
+  setNetworkMode();
+}
+async function loadNetwork(){
+  const client=ws;
+  if(!client||client.readyState!==1||$('refreshNet').disabled)return;
+  clearNetwork();$('refreshNet').disabled=true;$('addresses').textContent='正在读取…';
+  try{
+    const r=await fetch('/api/network',{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    if(!r.ok)throw Error();
+    const n=await r.json();
+    if(client!==ws)return;
+    if(!Array.isArray(n.ip6)||!n.profile||!netKeys.every(k=>typeof n.profile[k]==='string'))throw Error();
+    showNetwork(n);netInfo=n;
+    if(n.trial)showPage('sys');
+    $('netFields').disabled=!!n.trial;$('portFields').disabled=!!n.trial||!n.ports;
+  }catch{
+    if(client!==ws)return;
+    $('addresses').textContent='暂时无法读取设备地址。';
+    netStatus('读取网络信息失败。请检查连接后刷新。');
+  }finally{if(client===ws)$('refreshNet').disabled=false}
+}
+$('refreshNet').onclick=loadNetwork;
+
+function ipv4Number(text){
+  const bytes=text.split('.');
+  if(bytes.length!==4||bytes.some(b=>!/^(0|[1-9]\d{0,2})$/.test(b)||+b>255))return null;
+  return bytes.reduce((v,b)=>v*256+Number(b),0);
+}
+function unicast4(v){
+  const first=v>>>24;
+  return first>0&&first!==127&&first<224;
+}
+function ipv6Hex(text){
+  const parts=text.split('::');
+  const [left,right=[]]=parts.map(p=>p?p.split(':'):[]);
+  const missing=8-left.length-right.length;
+  if(parts.length>2||(parts.length===1?missing!==0:missing<1))return '';
+  const words=[...left,...Array(missing).fill('0'),...right];
+  if(!words.every(w=>/^[a-f0-9]{1,4}$/i.test(w)))return '';
+  return words.map(w=>w.padStart(4,'0')).join('').toLowerCase();
+}
+function networkValues(){
+  const read=id=>$(id).value.trim();
+  const v=['','','','','','',read('domain')];
+  if($('mode4').value){
+    const [ip,mask,gw,dns]=netKeys.slice(0,4).map(id=>ipv4Number(read(id)));
+    if(!unicast4(ip))throw Error('请填写有效的 IPv4 单播地址。');
+    const hostMask=(~mask)>>>0;
+    if(hostMask<3||hostMask>0x7fffffff||(hostMask&(hostMask+1)))throw Error('子网掩码需连续，前缀长度为 1 至 30。');
+    const usable=x=>(x&hostMask)!==0&&(x&hostMask)!==hostMask;
+    if(!usable(ip))throw Error('IPv4 地址不能是网络地址或广播地址。');
+    if(read('gateway4')&&(!unicast4(gw)||!usable(gw)||gw===ip||(gw&mask)!==(ip&mask)))
+      throw Error('IPv4 网关须与设备同网段，并使用另一个有效地址。');
+    if(read('dns4')&&!unicast4(dns))throw Error('请填写有效的 IPv4 DNS 地址或留空。');
+    for(let i=0;i<4;i++)v[i]=read(netKeys[i]);
+  }
+  if($('mode6').value){
+    const raw=id=>read(id).replace(/^\[(.+)\]$/,'$1');
+    v[4]=raw('ip6');v[5]=raw('gateway6');
+    const ip=ipv6Hex(v[4]),gw=ipv6Hex(v[5]);
+    if(!/^(?:[23]|f[cd])/.test(ip))throw Error('请填写 IPv6 全球单播地址或唯一本地地址（ULA），不含 /64 和接口编号。');
+    if(v[5]&&(!gw||gw===ip||(!linkLocal(v[5])&&gw.slice(0,16)!==ip.slice(0,16))))
+      throw Error('IPv6 网关须为链路本地地址或同一 /64 内的另一地址。');
+  }
+  if(v[6]){
+    const labels=v[6].split('.');
+    if(v[6].length>127||labels.length<2||labels.some(s=>!/^[a-zA-Z0-9-]{1,63}$/.test(s)||s.startsWith('-')||s.endsWith('-'))||
+       /^\d+$/.test(labels[labels.length-1])||(localName(v[6])&&labels.length!==2))
+      throw Error('域名请用英文、数字和连字符，最多 127 个字符。如 arm.local 或 arm.example.com。');
+    v[6]=v[6].toLowerCase();
+  }
+  return v;
+}
+function showRestart(v){
+  const fallback=netInfo.factoryMdns||(!localName(netInfo.domain)?netInfo.mdns:'');
+  const hosts=[v[0],v[4],v[6],localName(v[6])?'':fallback];
+  leave('网络配置已保存，无线桥正在重启。请稍后尝试下方地址，核对证书后重新登录。可通过 USB 串口发送 network-info 查询实际地址。');
+  for(const host of new Set(hosts))if(host)$('links').append(networkLink(host));
+}
+$('netForm').onsubmit=async e=>{
+  e.preventDefault();
+  const client=ws;
+  if(!client||client.readyState!==1||!netInfo||netSaving||$('netFields').disabled)return;
+  if(!$('still').checked){netStatus('请先确认机械臂已停稳，再应用网络配置。');return}
+  let v;
+  try{v=networkValues()}catch(err){netStatus(err.message);return}
+  setSaving(true);netStatus('正在保存网络配置…');
+  let message;
+  try{
+    const r=await post('/network',v.join('\n'));
+    const result=r.ok?(await r.text()).trim():'';
+    if(client!==ws)return;
+    if(r.ok&&result.startsWith('saved')){showRestart(v);return}
+    if(r.ok&&result==='unchanged')message='配置未更改，无需重启。';
+    if(!r.ok)message=({
+      400:'配置格式不正确，请检查 IPv4、子网掩码、IPv6 与域名。',
+      401:'会话已过期，请重新登录。',
+      403:'请求来源校验失败，请从当前设备地址打开页面。',
+      500:'设备未能写入配置，请检查设备后重试。'
+    })[r.status]||'保存失败，请检查会话并重试。';
+  }catch{if(client!==ws)return}
+  if(!message){
+    netInfo=null;
+    message=netWarning='无法确认保存结果。请稍后刷新网络信息，或通过 USB 串口发送 network-info 核对实际地址。';
+  }
+  if(client.readyState!==1){leave(message+' 控制连接已断开。');return}
+  setSaving(false);netStatus(message);
+};
+
+let sys=null,maintaining=false,rebooting=false,trialTimer=null;
+const message=t=>$('serviceMsg').textContent=t;
+function buttons(){
+  refButtons();gearButtons();
+  const blocked=maintaining||gearJob||readingRef||refLock||sys?.state!=='idle'||!sys?.valid||!$('safety').checked;
+  $('upgrade').disabled=blocked||!$('firmware').files?.length;
+  $('back').disabled=blocked||!sys?.previous;
+  $('tryWifi').disabled=blocked;
+  for(const id of ['refreshSys','firmware','safety','confirmWifi','cancelWifi','change','logout','saveNet']){
+    if(id==='saveNet'&&!maintaining){updateSaveButton();continue}
+    $(id).disabled=maintaining||gearSaving();
+  }
+}
+function systemReset(){
+  sys=null;maintaining=rebooting=false;clearInterval(trialTimer);
+  $('safety').checked=false;$('firmware').value=$('wifiPass').value=$('ssid').value='';
+  $('trialBox').hidden=true;$('serviceActions').hidden=false;
+  $('percent').textContent=$('versionHint').textContent=$('sysInfo').textContent='';
+  $('progress').value=0;message('');buttons()
+}
+function showSystem(info){
+  sys=info;
+  if(info.state==='ref-upload'||info.state==='ref-checking'){
+    refLock=true;refMsg('主控正在维护。请稍后刷新系统状态并读取主控版本。')
+  }
+  const kib=n=>Math.round(n/1024)+' KiB';
+  $('versionHint').textContent=info.version+' · '+info.slot+(info.rolledBack?' · 上次试启动未通过，已回滚':'');
+  $('sysInfo').textContent='Flash '+kib(info.flash)+'　单槽 '+kib(info.capacity)+'　内存 '+kib(info.heap)+'　可用 '+kib(info.free)+'　历史最低 '+kib(info.minimum);
+  $('back').textContent=info.previous?'回退至 '+info.previous:'暂无可回退版本';
+  clearInterval(trialTimer);
+  const trial=info.state==='trial';
+  $('trialBox').hidden=!trial;$('serviceActions').hidden=trial;
+  if(trial){
+    const until=Date.now()+info.trial*1000;
+    function countdown(){
+      const t=Math.max(0,Math.ceil((until-Date.now())/1000));
+      $('remaining').textContent=t?'正在试用新 Wi-Fi，剩余 '+t+' 秒。请核对网络后确认。':'试用已结束，请回原网络重新连接。';
+      if(!t)clearInterval(trialTimer)
+    }
+    countdown();trialTimer=setInterval(countdown,1000)
+  }
+  buttons()
+}
+async function systemRequest(path,body,offset){
+  const headers={};
+  if(body!==undefined)headers['X-Arm-Safe']='isolated';
+  if(offset!==undefined)headers['X-Offset']=String(offset);
+  const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',headers,body,cache:'no-store',signal:AbortSignal.timeout(18000)});
+  if(!r.ok)throw Error(({400:'校验失败，请检查文件签名、型号、版本或 Wi-Fi 格式。',401:'会话失效，请重新登录。',409:'当前无法执行，请刷新状态。',408:'上传超时，已取消。'})[r.status]||'设备未完成操作，请重新连接核对。');
+  return path==='system'?r.json():r.text()
+}
+async function refreshSystem(){
+  const client=ws;
+  if(maintaining||readingRef||!client)return;
+  buttons();
+  try{const info=await systemRequest('system');if(client===ws&&!maintaining)showSystem(info)}
+  catch(e){if(client===ws)message(e.message)}
+}
+$('portSafe').onchange=updateSaveButton;
+$('portFields').oninput=e=>{
+  if(e.target!==$('portSafe')){$('portSafe').checked=false;updateSaveButton()}
+};
+$('portForm').onsubmit=async e=>{
+  e.preventDefault();
+  const client=ws;
+  if(!client||client.readyState!==1||!netInfo?.ports||netSaving||maintaining||$('portFields').disabled||!$('portSafe').checked)return;
+  const msg=t=>$('portMsg').textContent=t;
+  const [http,https]=['httpPort','httpsPort'].map(k=>$(k).value.trim());
+  if(![http,https].every(v=>/^[1-9][0-9]{0,4}$/.test(v)&&+v<=65535&&![80,443].includes(+v))||http===https){
+    msg('请输入两个不同的端口号，范围 1–65535，不能使用 80 或 443。');return
+  }
+  const secure=$('httpsOn').checked;
+  const body=[+$('httpOn').checked,+secure,http,https].join('\n');
+  setSaving(true);msg('正在保存端口…');
+  try{
+    const r=await fetch('/ports',{method:'POST',headers:{'Content-Type':'text/plain','X-Arm-Safe':'isolated'},body,cache:'no-store',signal:AbortSignal.timeout(14000)});
+    const result=await r.text();
+    if(client!==ws)return;
+    if(r.ok&&result.startsWith('saved')){
+      const host=location.hostname.replace(/^\[|\]$/g,'');
+      leave('端口已保存，无线桥正在重启。请稍后选择下方入口重新登录。');
+      $('links').append(networkLink(host,443));
+      if(secure)$('links').append(networkLink(host,+https));
+      return
+    }
+    msg(r.ok&&result==='unchanged'?'端口未更改，无需重启。':r.status===401?'会话过期，请重新登录。':'保存失败，请刷新状态后重试。')
+  }catch{if(client!==ws)return;msg('未确认端口修改结果，请通过 443 重新登录核对。')}
+  if(client.readyState!==1){leave('连接中断，请通过 443 重新登录核对端口。');return}
+  setSaving(false);
+};
+$('refreshSys').onclick=refreshSystem;$('safety').onchange=buttons;$('firmware').onchange=buttons;
+async function verifyPackage(file){
+  if(!file||!file.name.toLowerCase().endsWith('.bin')||file.size<65696||file.size>sys.capacity+160)throw Error('请选择大小合适的 OTA .bin 文件。');
+  const data=new Uint8Array(await file.arrayBuffer()),view=new DataView(data.buffer);
+  const str=(i,n)=>String.fromCharCode(...data.slice(i,i+n)).replace(/\0+$/,'');
+  const version=str(24,32);
+  const score=v=>v.split('.').reduce((a,b)=>a*10000+Number(b),0);
+  if(str(0,8)!=='DUMMYAB1'||str(8,16)!==sys.model||view.getUint32(56,true)!==data.length-160||view.getUint32(60,true)!==1||
+     !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version)||score(version)<=score(sys.version))throw Error('型号或版本不符，仅可上传更高版本的 OTA 包。');
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data.subarray(160)));
+  if(!digest.every((x,i)=>x===data[64+i]))throw Error('文件已损坏，请重新获取。');
+  const alg={name:'ECDSA',namedCurve:'P-256'};
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from('047d816bab5080f86669b8bca3fd13cea2904299ae851c3b9392d5aaeb4a30d0c08be17c0003ceb8f746ba322271f3c8342d9318c9d0d93538ad86c2eb95f05fb2'.match(/../g),v=>parseInt(v,16)),alg,false,['verify']);
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,data.slice(96,160),data.slice(0,96)))throw Error('签名无效。');
+  return {data,version}
+}
+async function recover(before,expected){
+  const old=ws;ws=null;clearInterval(timer);old?.close();reset();
+  message('等待重启、自检及重新连接，请保持供电…');
+  const until=Date.now()+140000;
+  let resumed=false;
+  while(Date.now()<until&&rebooting){
+    await new Promise(done=>setTimeout(done,3000));
+    if(!rebooting)return;
+    try{
+      if(!resumed){await systemRequest('resume','');resumed=true}
+      const after=await systemRequest('system');
+      if(after.boot===before.boot||!after.valid)continue;
+      showSystem(after);openSocket(true);
+      message(after.version===expected&&after.slot!==before.slot?'已验证 '+expected+'，未自动使能。刷新页面可加载新界面。':'运行版本与预期不符，可能已自动回滚。');return
+    }catch{}
+  }
+  leave('未能自动验证。请核对网络和证书，重新登录检查当前版本，设备可能已回滚。')
+}
+async function operate(action){
+  if(maintaining||gearJob||readingRef||refLock||!sys||!ws)return;
+  const before=sys,client=ws;
+  if(!before.trial&&!$('safety').checked)return;
+  maintaining=true;buttons();message('正在处理…');reset();
+  let started=false;
+  try{
+    if(action.startsWith('wifi/')){
+      let body='';
+      if(action==='wifi/try'){
+        const a=$('ssid').value,b=$('wifiPass').value;
+        const size=s=>new TextEncoder().encode(s).length;
+        if(!a||size(a)>32||size(b)<8||size(b)>63||/[\0\r\n]/.test(a+b))throw Error('网络名 1–32 字节，密码 8–63 字节。');
+        body=a+'\n'+b;$('wifiPass').value=''
+      }
+      await systemRequest(action,body);
+      if(action==='wifi/confirm'){if(netInfo)netInfo.trial=false;setSaving(false);showSystem(await systemRequest('system'));message('已确认替换，今后使用新 Wi-Fi。')}
+      else leave(action==='wifi/try'?'请切换至新 Wi-Fi，在 3 分钟内重新登录并确认替换。可通过 '+(netInfo?.mdns||'mDNS')+' 查找设备。':'正在恢复原网络，请稍后重新登录。');
+      return
+    }
+    let expected=before.previous;
+    if(action==='ota/finish'){
+      message('正在校验文件和数字签名…');$('progress').value=0;
+      const {data,version}=await verifyPackage($('firmware').files[0]);
+      if(client!==ws)return;
+      expected=version;await systemRequest('ota/start',data.slice(0,160));started=true;
+      message('正在写入备用分区，请保持连接。');
+      for(let i=160;i<data.length;i+=4096){
+        if(client!==ws)throw Error('连接已中断');
+        const part=data.slice(i,i+4096);
+        await systemRequest('ota/chunk',part,i-160);
+        const percent=Math.floor((i-160+part.length)*100/(data.length-160));
+        $('progress').value=percent;$('percent').textContent='写入 '+percent+'% · '+version
+      }
+    }
+    if(client!==ws)return;
+    rebooting=true;
+    try{await systemRequest(action,'')}catch(e){if(e.name==='Error'){rebooting=false;throw e}}
+    await recover(before,expected)
+  }catch(e){
+    if(started&&!rebooting&&client===ws)try{await systemRequest('ota/abort','')}catch{}
+    message(e.message||'未完成操作，请核对设备状态。')
+  }finally{maintaining=rebooting=false;$('safety').checked=false;buttons()}
+}
+$('upgrade').onclick=()=>operate('ota/finish');$('back').onclick=()=>operate('ota/rollback');
+$('tryWifi').onclick=()=>operate('wifi/try');$('confirmWifi').onclick=()=>operate('wifi/confirm');$('cancelWifi').onclick=()=>operate('wifi/cancel');
+// REF1 uses a separate trust root and separate A/B images. No writes are
+// attempted until both complete images have passed all local checks.
+let refInfo=null,refLock=false,readingRef=false;
+const refMsg=s=>$('refMsg').textContent=s;
+const refVersion=v=>typeof v==='string'&&/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){2}$/.test(v)?
+  v.split('.').reduce((a,b)=>1000*a+Number(b),0):-1;
+const otherSlot=s=>s==='A'?'B':'A';
+function clearRef(){
+  clearGear();
+  refInfo=null;profileProbed=readingRef=refLock=false;useRef(false);setJ6(false);
+  $('refInfo').textContent='首次迁移需先通过 ST-Link 安装引导程序和基线应用。';
+  $('refSafe').checked=false;$('refFile').value=$('refPercent').textContent='';$('refProgress').value=0;refMsg('');
+}
+function refButtons(){
+  const busy=maintaining||!!gearJob||netSaving||readingRef||sys?.state!=='idle'||!sys?.valid||!!netInfo?.trial;
+  $('refRead').disabled=busy&&!(sys?.valid&&sys.state==='ref-checking'&&!netSaving&&!readingRef&&!maintaining&&!gearJob);
+  for(const k of ['refSafe','refFile'])$(k).disabled=busy;
+  const blocked=busy||!$('refSafe').checked||!refInfo||!(refInfo.valid||['boot','recovery'].includes(refInfo.state));
+  $('refInstall').disabled=blocked||!$('refFile').files?.length;
+  $('refRoll').disabled=blocked||!refInfo?.previous;
+  $('refRoll').textContent=refInfo?.previous?'回退主控至 '+refInfo.previous:'暂无可回退主控版本';
+}
+function showRef(r){
+  const states={idle:'运行正常',checking:'试启动自检',boot:'引导程序',recovery:'恢复模式',upload:'正在写入'};
+  if(r?.model!=='DUMMY-F405RG'||!['A','B'].includes(r.slot)||refVersion(r.version)<0||
+     !(r.previous===''||refVersion(r.previous)>0)||!Object.prototype.hasOwnProperty.call(states,r.state)||
+     ![0,1,2].includes(r.reason)||r.capacity!==392704||r.valid!==(r.state==='idle'&&refVersion(r.version)>0))throw Error('主控返回的状态无效。');
+  useRef(true);refInfo=r;refLock=!r.valid;
+  $('refInfo').textContent=r.model+' · '+r.version+' · '+r.slot+' 槽 · '+states[r.state]+
+    (r.previous?' · 备用 '+r.previous:'')+['',' · 已自动回退',' · 手动回退'][r.reason];
+}
+async function verifyRefPackage(file,before){
+  if(!file||!file.name.toLowerCase().endsWith('.bin')||file.size<8512||file.size>785728||
+     before?.model!=='DUMMY-F405RG'||!['A','B'].includes(before.slot)||refVersion(before.version)<0)
+    throw Error('请选择本主控的完整双槽 .bin 升级包。');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const pub='0464df0799a4b2c907183a26699cdf568222778f08d7608f0224aab2a1e36056d6ed71912afd43fc6f2beece407acf33907db0c3ff6b5e72c890f681a7c55d4a28';
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(pub.match(/../g),v=>parseInt(v,16)),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  let cursor=0,result,version;
+  for(const slot of ['A','B']){
+    if(cursor+160>bytes.length)throw Error('缺少完整签名头。');
+    const header=bytes.subarray(cursor,cursor+160);
+    const dv=new DataView(bytes.buffer,cursor),u=i=>dv.getUint32(i,true);
+    const field=(a,n)=>String.fromCharCode(...header.subarray(a,a+n)).replace(/\0+$/,'');
+    const ver=field(24,16),base=u(40),size=u(44),code=refVersion(ver);
+    if(field(0,8)!=='DMYREF01'||field(8,16)!=='DUMMY-F405RG'||base!==(slot==='A'?0x08020000:0x08080000)||
+       code<=refVersion(before.version)||code!==u(48)||u(52)||u(88)||u(92)||version&&ver!==version)
+      throw Error('主控型号、槽位或版本不符。两个槽需同版本，且高于当前版本。');
+    version=ver;
+    if(size<4096||size>392704||cursor+160+size>bytes.length)throw Error('主控镜像长度错误。');
+    const sp=u(160),pc=u(164);
+    if(sp<=0x20000000||sp>0x20020000||sp%8||!(pc&1)||pc-1<base+0x188||pc-1>=base+size)
+      throw Error(slot+' 槽向量表无效。');
+    cursor+=160;
+    const image=bytes.subarray(cursor,cursor+size);
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',image));
+    if(!hash.every((n,i)=>n===header[56+i]))throw Error(slot+' 槽文件已损坏，摘要不一致。');
+    if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,header.subarray(96),header.subarray(0,96)))
+      throw Error(slot+' 槽签名无效。');
+    let tagged=false;
+    for(let n=image.indexOf(68);n>=0;n=image.indexOf(68,n+1)){
+      const match=/^DMYREF01:([0-9.]{5,11})\0/.exec(String.fromCharCode(...image.subarray(n,n+21)));
+      if(!match)continue;
+      if(match[1]!==version)throw Error(slot+' 槽应用版本冲突。');
+      tagged=true
+    }
+    if(!tagged)throw Error(slot+' 槽缺少应用版本标记。');
+    if(slot!==before.slot)result={version,slot,header,image};
+    cursor+=size;
+  }
+  if(cursor!==bytes.length||cursor!==file.size)throw Error('主控升级包长度不符。');
+  return result;
+}
+async function refRequest(path='',body='',offset,timeout=45000){
+  const headers={};
+  if(path)headers['X-Arm-Safe']='isolated';
+  if(offset!==undefined)headers['X-Offset']=String(offset);
+  const r=await fetch('/api/ref'+(path?'/'+path:''),{method:path?'POST':'GET',headers,body:path?body:undefined,cache:'no-store',signal:AbortSignal.timeout(timeout)});
+  if(!r.ok){
+    const msg=({400:'主控校验失败。',401:'请重新登录。',403:'请从本机地址访问。',408:'上传超时。',
+      409:'主控忙或已使能，请先停稳、支撑并失能，再重新读取。',503:'主控未响应。请确认已用 ST-Link 迁移到 REF1，串口正常。'})[r.status];
+    throw Object.assign(Error(msg||'未确认主控操作结果。'),{status:r.status})
+  }
+  if(!path)return r.json();
+  if((await r.text()).trim()!==({start:'ready',chunk:'ok',finish:'restarting',rollback:'restarting',abort:'aborted'})[path])
+    throw Error('主控响应异常。');
+}
+$('refRead').onclick=async()=>{
+  const client=ws;
+  refButtons();if(!client||$('refRead').disabled)return;
+  readingRef=true;refInfo=null;$('refSafe').checked=false;buttons();refMsg('正在读取主控…');
+  try{
+    const r=await refRequest();if(client!==ws)return;
+    showRef(r);
+    if(sys?.state==='ref-checking'&&r.valid)sys.state='idle';
+    refMsg(refLock?'主控尚未正常运行。请核对状态后再操作。':'');
+  }catch(e){
+    if(client===ws){$('refInfo').textContent='暂无主控版本信息。';refMsg(e.message)}
+  }finally{if(client===ws){readingRef=false;if(refInfo?.valid)gearVersion(refInfo.version,true);buttons()}}
+};
+async function checkRefResult(client,expected,slot){
+  const until=Date.now()+60000;
+  refMsg('正在验证主控试启动结果，请保持供电，勿重复提交。');
+  for(let i=0;i<40&&client===ws&&Date.now()<until;i++){
+    await new Promise(done=>setTimeout(done,1500));
+    if(client!==ws)return;
+    let after;
+    try{after=await refRequest('',undefined,undefined,Math.max(1,until-Date.now()))}
+    catch(e){if(e.status===401||e.status===403)throw e;continue}
+    if(client!==ws)return;
+    showRef(after);
+    if(after.state==='recovery')throw Error('主控处于恢复模式，请检查升级包和现有分区。');
+    if(!after.valid)continue;
+    if(after.slot!==slot||after.version!==expected||after.reason===1)
+      throw Error(after.reason===1?'主控已自动回退。请检查当前版本和自检结果。':'主控槽位或版本与预期不符，未确认切换成功。');
+    refMsg('已验证主控 '+expected+' · '+slot+' 槽，未自动使能。');return
+  }
+  throw Error('暂未验证成功。请稍后读取主控版本，核对槽位与自检结果。');
+}
+async function operateRef(rollback){
+  const before=refInfo,client=ws;
+  refButtons();if(!client||client.readyState!==1||$(rollback?'refRoll':'refInstall').disabled)return;
+  maintaining=true;buttons();reset();$('refProgress').value=0;$('refPercent').textContent='';
+  let started=false,committed=false,expected=before.previous;
+  try{
+    if(!rollback){
+      refMsg('正在核对两个槽的文件、向量表和签名…');
+      const {version,header,image,slot}=await verifyRefPackage($('refFile').files[0],before);
+      if(client!==ws)return;
+      expected=version;refMsg('正在进入主控引导程序…');refLock=true;refInfo=null;
+      await refRequest('start',header);started=true;
+      if(client!==ws)return;
+      refMsg('正在写入主控备用槽，请勿退出。');
+      for(let i=0;i<image.length;i+=4096){
+        if(client!==ws)return;
+        const chunk=image.subarray(i,i+4096);
+        await refRequest('chunk',chunk,i);
+        if(client!==ws)return;
+        const percent=Math.floor((i+chunk.length)*100/image.length);
+        $('refProgress').value=percent;$('refPercent').textContent=version+' · '+slot+' 槽 · 写入 '+percent+'%';
+      }
+    }
+    if(client!==ws)return;
+    committed=true;refLock=true;refInfo=null;setJ6(false);
+    refMsg(rollback?'正在请求切换到备用槽…':'等待主控校验并重启…');
+    try{await refRequest(rollback?'rollback':'finish')}catch(e){
+      // A timeout or lost final acknowledgement may mean a completed switch.
+      if(e.status<500)throw e
+    }
+    if(client===ws)await checkRefResult(client,expected,otherSlot(before.slot));
+  }catch(e){
+    if(started&&!committed&&client===ws)try{await refRequest('abort')}catch{}
+    if(client===ws)refMsg(e.message+(refLock?' 请重新读取主控状态，勿重复提交。':''))
+  }finally{
+    if(client===ws){
+      maintaining=false;$('refSafe').checked=$('safety').checked=false;
+      if(committed||started){clearGear();if(refInfo?.valid)gearVersion(refInfo.version,true)}
+      buttons()
+    }
+  }
+}
+$('refSafe').onchange=refButtons;
+$('refFile').onchange=()=>{$('refSafe').checked=false;refButtons()};
+$('refInstall').onclick=()=>operateRef(false);$('refRoll').onclick=()=>operateRef(true);
+// The controller is the single source of truth. Never cache ratios across
+// connections, apply the sign to an angle here, or replay a configuration write.
+let gear=null,gearJob=null,gearRequired=false,gearProbed=false;
+const gearSaving=()=>!!gearJob&&gearJob.kind!=='read';
+const gearActive=()=>!!gear?.rev&&['SAFE','BUSY'].includes(gear.state);
+const gearBlocked=()=>gearSaving()||gearRequired&&!gearActive();
+const gearStatus={
+  UNSET:'首次设置 · 预填数值尚未生效。请按已安装的实物修改并确认。',
+  BUSY:'当前只读。若已收到关节反馈或曾使能，先做好承托，在「机械臂控制」点一次「失能」，确认回复后重新读取。勿连续点击。软件停止不能代替失能。',
+  SAFE:'主控允许配置。请逐轴核对减速比与方向。',
+  REBOOT:'配置已写入，尚未生效。请在动力隔离时重启主控，重新读取并核对。',
+  FAULT:'主控配置存储异常。请保持失能并检查主控。'
+};
+const gearRows=limits.map((_,i)=>{
+  const axis='J'+(i+1),row=document.createElement('div'),name=document.createElement('b');
+  const ratio=document.createElement('input'),direction=document.createElement('select');
+  name.textContent=axis;
+  Object.assign(ratio,{type:'number',min:1,max:100,step:1,inputMode:'numeric',required:true,autocomplete:'off'});
+  ratio.setAttribute('aria-label',axis+' 减速比');
+  direction.setAttribute('aria-label',axis+' 电机方向');
+  for(const [value,textContent] of [['1','正向'],['-1','反向']]){
+    const option=document.createElement('option');
+    Object.assign(option,{value,textContent});direction.append(option)
+  }
+  ratio.oninput=direction.onchange=()=>{$('gearSafe').checked=false;gearButtons()};
+  row.append(name,ratio,direction);$('gearRows').append(row);
+  return {ratio,direction}
+});
+function gearLine(body){
+  return body+' '+crc16(new TextEncoder().encode(body)).toString(16).toUpperCase().padStart(4,'0')
+}
+function decodeGear(s){
+  const p=s.split(' ');
+  if(p.length!==5||p[0]!=='GEAR1'||!/^(?:0|[1-9]\d{0,9})$/.test(p[1])||+p[1]>4294967295||
+     !Object.hasOwn(gearStatus,p[2])||gearLine(p.slice(0,4).join(' '))!==s)return;
+  const rev=+p[1],state=p[2],csv=p[3],values=csv.split(',');
+  if(values.length!==6||values.some(x=>!(/^-?(?:[1-9]\d?|100)$/.test(x)))||
+     state==='UNSET'&&rev!==0||!rev&&['SAFE','REBOOT'].includes(state))return;
+  return {rev,state,csv,axes:values.map(Number)}
+}
+function gearDraft(){
+  const out=[];
+  for(const {ratio,direction} of gearRows){
+    if(!/^(?:[1-9]\d?|100)$/.test(ratio.value)||!['1','-1'].includes(direction.value))return;
+    out.push(+ratio.value*+direction.value)
+  }
+  return out
+}
+const gearLabel=v=>Math.abs(v)+'∶1 '+(v<0?'反向':'正向');
+function gearProfile(){
+  if(!refProfile){$('profile').textContent='未识别 REF1 时沿用旧主控范围。';return}
+  const text=gearActive()?gear.axes.map((v,i)=>'J'+(i+1)+' '+gearLabel(v)).join(' · '):
+    gearRequired?'请在系统维护中核实六轴传动配置。':'未读取电机配置。';
+  $('profile').textContent='REF1 · '+text+' · 每档 0.72°/s，J6 上限 18°/s，电机转速上限 10 转/秒。模式 3 另乘 0.3。'
+}
+function gearAvailable(){
+  return ws?.readyState===1&&!document.hidden&&!netSaving&&!maintaining&&!readingRef&&!refLock&&
+    !netInfo?.trial&&(!sys||sys.state==='idle'&&sys.valid)
+}
+function gearButtons(){
+  const locked=!!gearJob||!gearAvailable();
+  const editable=!locked&&sys?.valid&&['SAFE','UNSET'].includes(gear?.state)&&gear.rev<4294967295;
+  $('gearRead').disabled=locked;
+  $('gearFields').disabled=!editable;
+  const draft=gearDraft(),changed=!!draft&&!!gear&&(gear.state==='UNSET'||gear.csv!==draft.join(','));
+  if(gearJob?.kind!=='check'&&(!editable||!changed))$('gearSafe').checked=false;
+  $('gearSafe').disabled=!editable||!changed;
+  $('gearSave').disabled=!editable||!changed||!$('gearSafe').checked;
+  $('gearChanges').textContent=!editable?'':!draft?'每个减速比都须为 1 至 100 的整数。':
+    draft.map((v,i)=>gear.state==='UNSET'?'J'+(i+1)+' '+gearLabel(v):v===gear.axes[i]?'':
+      'J'+(i+1)+' '+gearLabel(gear.axes[i])+' → '+gearLabel(v)).filter(Boolean).join('　');
+  $('enableMotor').disabled=gearBlocked();
+  $('gearNotice').hidden=!gearBlocked();
+  $('gearNotice').textContent=gearBlocked()?'运动已锁定 · '+(gearSaving()?'正在核对配置，请勿离开页面。':
+    gear?.state==='REBOOT'?'请重启主控后重新读取配置。':'请在「系统维护 → 电机减速比与方向」中核实配置。'):''
+}
+function showGear(value,msg=''){
+  gear=value;gearJob=null;$('gearSafe').checked=false;
+  const ready=value&&value.state!=='FAULT';
+  gearRows.forEach(({ratio,direction},i)=>{
+    ratio.value=ready?String(Math.abs(value.axes[i])):'';
+    direction.value=ready?String(Math.sign(value.axes[i])):''
+  });
+  $('gearBadge').textContent=value?(value.state==='FAULT'?'存储异常':!value.rev?'待确认':
+    '修订 '+value.rev+' · J6 '+gearLabel(value.axes[5])+(value.state==='REBOOT'?' · 待重启':'')):'未读取';
+  $('gearMsg').textContent=msg||(value?gearStatus[value.state]:'请读取主控配置。');
+  if(gearBlocked())$('gearCard').open=true;
+  gearProfile();buttons()
+}
+function clearGear(){
+  gearRequired=gearProbed=false;$('gearCard').open=false;showGear(null)
+}
+function gearVersion(version,force=false){
+  if(!version.startsWith('1.0.')||refVersion(version)<1000021){
+    if(!gearRequired&&!gearJob)$('gearMsg').textContent='未识别配置接口，需要主控 1.0.21 或兼容版本。';
+    return
+  }
+  gearRequired=true;
+  if(!gearJob&&(!gear||force))readGear();
+  gearButtons()
+}
+function gearFailure(reason=''){
+  const uncertain=['write','verify'].includes(gearJob?.kind);
+  showGear(null,reason||(uncertain?'未能核实保存结果，请重新读取主控配置，勿重复提交。':
+    '配置读取或核对未通过，请检查主控版本、连接与失能状态后重新读取。'));
+  if(gearRequired)reset('请核实传动配置后重新同步。')
+}
+function gearRequest(kind,cmd,desired=''){
+  const job={kind,desired,client:ws,at:Date.now()};
+  gearJob=job;
+  $('gearMsg').textContent=({read:'正在读取主控…',check:'核对版本及失能状态…',write:'正在保存，请勿断电…',verify:'正在回读六轴配置…'})[kind];
+  buttons();
+  setTimeout(()=>{if(gearJob===job&&job.client===ws)gearFailure()},2200);
+  try{ws.send(cmd+'\n')}catch{gearFailure()}
+}
+function readGear(){
+  if(gearJob||!gearAvailable())return;
+  gearRequest('read','?GEAR')
+}
+function acceptGear(s){
+  const job=gearJob;
+  if(!job||job.client!==ws)return;
+  if(s.startsWith('error GEAR ')){
+    const why={STALE:'配置已变化，请重新读取并核对。',BUSY:gearStatus.BUSY,
+      FULL:'配置存储区已满，请保持失能并检查主控。',FLASH:gearStatus.FAULT};
+    const key=s.slice(11);gearFailure(Object.hasOwn(why,key)?why[key]:'');return
+  }
+  const f=decodeGear(s);
+  if(s.startsWith('GEAR1 '))gearRequired=true;
+  if(!f||Date.now()-job.at<0||Date.now()-job.at>=2200){gearFailure();return}
+  useRef(true);
+  if(job.kind==='read'){
+    if(gear?.rev!==f.rev||gear?.csv!==f.csv)reset('已读取传动参数，请重新同步。');
+    showGear(f);return
+  }
+  if(job.kind==='check'){
+    if(!gearAvailable()||$('sys').hidden||!$('gearCard').open||!sys?.valid||!$('gearSafe').checked||
+      f.rev!==gear.rev||f.state!==gear.state||f.csv!==gear.csv||gearDraft()?.join(',')!==job.desired){
+      gearFailure();return
+    }
+    gearRequest('write',gearLine('#GEAR '+f.rev+' '+job.desired+' ISO'),job.desired);
+    return
+  }
+  if(f.state!=='REBOOT'||f.rev!==gear.rev+1||f.csv!==job.desired){gearFailure();return}
+  if(job.kind==='write'){
+    gearRequest('verify','?GEAR',job.desired);return
+  }
+  showGear(f,'已回读核对全部六轴。'+gearStatus.REBOOT)
+}
+$('gearRead').onclick=readGear;
+$('gearSafe').onchange=gearButtons;
+$('gearCard').ontoggle=()=>{
+  if(!$('gearCard').open){
+    $('gearSafe').checked=false;if(gearJob?.kind==='check')gearFailure();gearButtons()
+  }
+};
+$('gearSave').onclick=()=>{
+  gearButtons();
+  if($('gearSave').disabled||$('sys').hidden||!$('gearCard').open)return;
+  const desired=gearDraft().join(',');
+  reset();$('refSafe').checked=$('safety').checked=false;
+  gearRequest('check','?GEAR',desired)
+};
+document.addEventListener?.('visibilitychange',()=>{
+  if(document.hidden){$('gearSafe').checked=false;if(gearJob?.kind==='check')gearFailure()}
+  gearButtons();
+});
+function crc16(bytes){
+  let crc=65535;
+  for(const b of bytes){
+    crc^=b<<8;
+    for(let i=0;i<8;i++)crc=((crc<<1)^(crc&32768?0x1021:0))&65535
+  }
+  return crc
+}
+window.addEventListener('pagehide',()=>leave('请重新登录。'));
+</script></html>
