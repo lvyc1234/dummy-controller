@@ -25,7 +25,7 @@
 
 ## 离线核验
 
-在仓库根目录运行下列命令。主机测试需要 Python 3.10+、cryptography、C/C++17 编译器和 Node.js。各组件的工具链和签名步骤见对应目录。
+在仓库根目录运行下列命令。主机测试需要 Python 3.10+、cryptography、pyserial、C/C++17 编译器和 Node.js。各组件的工具链和签名步骤见对应目录。
 
 ~~~sh
 python -B stm/check.py

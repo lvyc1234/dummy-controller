@@ -57,7 +57,7 @@ jobs:
           tar -xzf arm.tar.gz --strip-components=1 -C "$RUNNER_TEMP/arm"
           echo "$RUNNER_TEMP/arm/bin" >> "$GITHUB_PATH"
           python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install --only-binary=:all: cryptography==46.0.5 ninja==1.13.0
+          "$RUNNER_TEMP/py/bin/pip" install --only-binary=:all: cryptography==46.0.5 ninja==1.13.0 pyserial==3.5
           echo "$RUNNER_TEMP/py/bin" >> "$GITHUB_PATH"
       - name: Compile bootloader and both slots, then run host tests
         run: |
